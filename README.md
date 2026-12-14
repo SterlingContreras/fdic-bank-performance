@@ -1,59 +1,179 @@
 # FDIC Bank Performance & Peer Benchmarking
 
-An independent Power BI portfolio project exploring U.S. bank financial performance, balance-sheet trends, and peer differences using public FDIC data.
+## Live Interactive Dashboard
 
-> **Status:** Data extraction, QA, star-schema definitions, DAX measures, and the four-page report layout are complete. Power BI Desktop development and final native PBIX validation are complete enough for portfolio review, but the native PBIX/Screenshot exports should be refreshed after the final Desktop cache and pending query changes are applied. This project is independent of the Olist E-commerce Analytics project.
+The Power BI report is a desktop BI project and is not currently deployed to a public web service.
 
-## Business problem
+Open `powerbi/fdic_bank_performance.pbip` in Microsoft Power BI Desktop to explore the report locally.
 
-How do the financial performance and balance-sheet indicators of FDIC-insured institutions change over time, and how do they differ across institution types and states? The analysis is descriptive: it can identify patterns for further review, but cannot establish their causes.
+An end-to-end business intelligence project analyzing the financial performance of FDIC-insured U.S. institutions using public FDIC BankFind data and Microsoft Power BI. The project examines asset and deposit trends, institution growth, peer profitability, asset concentration, institution type, geographic differences, and risk signals across 47 quarterly reporting periods.
 
-## Data
+## Project Overview
 
-The project uses the FDIC BankFind Suite API:
+This project transforms raw FDIC BankFind API responses into normalized staging data, a star-schema semantic model, DAX measures, and an interactive four-page Power BI report.
 
-- [Financial information](https://api.fdic.gov/banks/financials): quarterly records keyed by certificate and report date.
-- [Institution information](https://api.fdic.gov/banks/institutions): reference attributes such as name, state, institution class, and active status.
-- [API documentation and field definitions](https://api.fdic.gov/banks/docs).
+The workflow includes:
 
-The initial extraction window is 2015-01-01 through 2026-12-31. The actual last report date is determined by the FDIC source; an extraction manifest records its index and timestamp. The project keeps every returned financial record in the selected window, including inactive institutions, to avoid restricting history to current survivors.
+- Data extraction and validation using Python from the FDIC BankFind API.
+- Raw response retention and reproducible staging CSV generation.
+- Power Query transformations and report-ready data types.
+- Star-schema modeling using a fact table and institution/date dimensions.
+- DAX measures for KPIs, time intelligence, ranking, peer comparisons, and concentration analysis.
+- Interactive Power BI reporting with slicers, cross-filtering, drill-through-ready layouts, and descriptive findings.
 
-The validated local snapshot contains 244,615 institution-quarter records across 47 report dates, from 2015-Q1 through 2026-Q3. Its latest-quarter asset and deposit totals reconcile to the FDIC API aggregate response.
+## Technology Stack
 
-## Technical architecture
+| Technology | Purpose |
+|---|---|
+| Microsoft Power BI Desktop | Data modeling and interactive reporting |
+| Power Query / M | Data preparation and transformation |
+| DAX | Measures, ranking, filtering, and time intelligence |
+| TMDL | Version-controlled semantic-model definitions |
+| Python | API extraction, normalization, and validation |
+| FDIC BankFind API | Public banking financial and institution data |
+| Git / GitHub | Version control and portfolio publication |
+
+## Project Structure
 
 ```text
-FDIC BankFind API
-    |
-    +-- timestamped, unmodified JSON pages --> data/raw/
-    |
-    +-- normalized staging CSVs ------------> data/processed/
-                                                  |
-                                             Power Query
-                                                  |
-                       DimDate --- FactBankQuarterly --- DimInstitution
-                                                  |
-                                                DAX
-                                                  |
-                                          Native Power BI report
+fdic-bank-performance/
+├── data/
+│   ├── raw/
+│   └── processed/
+├── docs/
+│   ├── dashboard_design.md
+│   ├── data_dictionary.md
+│   ├── data_model.md
+│   ├── dax_measures.md
+│   └── findings.md
+├── powerbi/
+│   ├── fdic_bank_performance.Report/
+│   ├── fdic_bank_performance.SemanticModel/
+│   ├── fdic_bank_performance.pbip
+│   ├── measures.dax
+│   ├── queries/
+│   └── theme.json
+├── screenshots/
+├── scripts/
+│   ├── analyze_data.py
+│   ├── prepare_data.py
+│   └── validate_data.py
+├── tests/
+├── .gitignore
+└── README.md
 ```
 
-The Python extractor uses only the standard library to page the API, retain raw response snapshots, normalize the API envelope into CSV staging tables, and fail on duplicate model keys. It retains financial-history certificates missing from the current reference endpoint as explicit unmatched dimension records with blank attributes. Power Query is responsible for report-ready types, names, date fields, and source-semantic transformations. No database or SQL layer is needed for this scope.
+## Data Preparation
 
-### Model grain and relationships
+The extracted snapshot contains approximately 244,615 institution-quarter records across 47 reporting dates.
 
-- `FactBankQuarterly`: one row per `CERT × REPDTE`; monetary fields retain FDIC source units.
-- `DimInstitution`: one row per `CERT`, using the latest reference attributes available from the source extract. Historical results grouped by state or class therefore use current reference attributes, not a historically reconstructed institution profile.
-- `DimDate`: a contiguous calendar table related one-to-many to the fact on report date.
-- Relationships filter from dimensions to fact. No branch-level data is combined with this quarterly institution-level fact.
+Data preparation included:
 
-See [data model notes](docs/data_model.md), [field notes](docs/data_dictionary.md), [measure methodology](docs/dax_measures.md), [dashboard design](docs/dashboard_design.md), and [validated findings](docs/findings.md).
+- Retrieving FDIC financial and institution records through the BankFind API.
+- Preserving timestamped raw API responses.
+- Enforcing unique `CERT × REPDTE` fact keys.
+- Maintaining all financial-history certificates represented in the extract.
+- Parsing report dates and validating quarter-end dates.
+- Correcting and validating numeric data types.
+- Adding explicit rows for financial-history certificates missing from the current institution reference data.
+- Deriving quarterly net income from FDIC year-to-date values.
+- Preserving missing values as blanks rather than converting them to zero.
 
-## Reproduce the data preparation
+The final fact grain is one row per bank certificate and report date.
 
-Requirements: Python 3.10+ and an internet connection. No third-party Python packages are required.
+Validation reports and source metadata are available under `data/processed/` after running the extraction scripts. The raw and processed datasets are intentionally excluded from Git.
 
-From the project directory:
+## Database and Data Model Architecture
+
+The project uses a Power BI star schema:
+
+- `FactBankQuarterly`: one row per institution certificate and report date.
+- `DimInstitution`: institution name, state, institution class, activity status, and reference attributes.
+- `DimDate`: continuous date navigation with year and quarter fields.
+- `_Measures`: centralized DAX measures organized into Portfolio, Trend, Benchmark, and Dynamic display folders.
+
+Relationships use single-direction filtering from the dimension tables to `FactBankQuarterly`.
+
+The institution dimension is a current reference snapshot rather than a historical, type-2 dimension. Older state and institution-class comparisons therefore use current reference attributes.
+
+See [data model notes](docs/data_model.md), [field documentation](docs/data_dictionary.md), and [DAX methodology](docs/dax_measures.md).
+
+## Key Analytical Findings
+
+### Institution Coverage
+
+The number of institutions reporting in each quarter declined from 6,496 in 2015-Q1 to 4,284 in 2026-Q3, a 34.1% decrease.
+
+This is a reporting-population trend, not a measure of active branches or a direct count of mergers and closures.
+
+### Balance-Sheet Growth
+
+Aggregate nominal assets increased from approximately US$15.98 trillion in 2015-Q1 to US$26.95 trillion in 2026-09-30, a 68.7% increase.
+
+Aggregate deposits increased from approximately US$12.06 trillion to US$21.06 trillion, a 74.6% increase.
+
+These are nominal totals and have not been inflation-adjusted.
+
+### Deposit Volatility
+
+At 2020-Q4, assets were 17.2% higher and deposits 22.5% higher than in 2019-Q4.
+
+By 2026-Q3, year-over-year growth was approximately 6.2% for assets and 5.9% for deposits.
+
+The series highlights periods of aggregate deposit growth and contraction, but it does not identify the cause of those movements.
+
+### Asset Concentration
+
+The ten largest institutions represented approximately 52.7% of reported assets in 2015-Q1 and 53.8% in 2026-Q3.
+
+The approximately 1.1 percentage-point increase indicates persistently high concentration rather than a sudden step-change. This measure is descriptive and should not be interpreted as evidence of competitive harm or systemic risk.
+
+These findings describe observed patterns in the FDIC data and should not be interpreted as proof of causation.
+
+## Interactive Dashboard
+
+The Power BI report contains four pages:
+
+1. **Executive Overview**
+   - Total assets, deposits, institution count, median ROA, and top-ten concentration.
+   - Balance-sheet trends and institution-class comparisons.
+2. **Bank & Peer Performance**
+   - State and institution-class peer comparisons.
+   - Dynamic peer metrics and top-bank ranking.
+3. **Trends & Risk Signals**
+   - Net income, ROA, NIMY, negative-ROA institutions, and top-ten concentration over time.
+4. **Institution Profile**
+   - Institution-level balance-sheet history and performance ratios.
+
+The report uses:
+
+- Report-quarter, institution-class, state, and active-status slicers.
+- Cross-filtering between report visuals.
+- Drill-through-ready institution and peer layouts.
+- Consistent chart colors and formatting from `powerbi/theme.json`.
+- A snapshot-date measure to keep stock balances aligned to one reporting quarter.
+
+Dashboard screenshots will be added to `screenshots/` after final Desktop cache refresh and visual validation.
+
+## Reproducing the Project
+
+### Requirements
+
+- Microsoft Power BI Desktop
+- Python 3.10 or later
+- Internet access for the FDIC API
+- Git
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/SterlingContreras/fdic-bank-performance.git
+cd fdic-bank-performance
+```
+
+### 2. Recreate the data
+
+From the project root:
 
 ```powershell
 python scripts\prepare_data.py
@@ -65,52 +185,42 @@ Optional date overrides:
 python scripts\prepare_data.py --start-date 2015-01-01 --end-date 2026-12-31
 ```
 
-The script writes timestamped source responses under `data/raw/` and staging CSVs plus an extraction manifest under `data/processed/`. These data files are excluded from Git to keep the repository lightweight; rerun the script to recreate them.
+Validate the staging extract:
 
-## Power BI report
+```powershell
+python scripts\validate_data.py
+python -m unittest discover -s tests -v
+```
 
-The report contains Executive Overview, Bank/Peer Performance, Trends & Risk Signals, and Institution Profile pages. M-query source files, DAX measures, the report definition, and the semantic-model TMDL files are in `powerbi/`.
+The scripts create timestamped raw responses and normalized CSV files under `data/`.
 
-Open `powerbi/fdic_bank_performance.pbip` in Power BI Desktop. The report uses a `pDataFolder` text parameter that points to this project's `data\processed` folder. The processed CSVs are Git-ignored, so rerun `scripts\prepare_data.py` before the first local Desktop refresh if they are not present.
+### 3. Open the Power BI report
 
-The model includes:
+Open:
 
-- `FactBankQuarterly`: quarterly institution-level balances and reported performance ratios.
-- `DimInstitution`: institution reference attributes, current as of the source extract.
-- `DimDate`: a generated date table marked for time intelligence.
-- `_Measures`: DAX measures organized into Portfolio, Trend, Benchmark, and Dynamic display folders.
+```text
+powerbi/fdic_bank_performance.pbip
+```
 
-After opening the PBIP, apply pending query changes and refresh the model. [Install or update Power BI Desktop](https://apps.microsoft.com/detail/9NTXR16HNW1T?hl=en-US&gl=US).
+Create or verify the Power Query text parameter `pDataFolder` so it points to the project's `data\processed` directory.
 
-## Validation and report status
-
-- Five Python unit tests pass.
-- The staged data QA status is `passed`.
-- The fact table contains 244,615 institution-quarter rows across 47 reporting dates.
-- The latest available report date is 2026-09-30.
-- Source fields and calculated fact keys are validated before Power BI import.
-- Latest financial values are reported in FDIC source units; dollar-denominated measures convert source thousands to billions or millions consistently.
-
-The PBIP format preserves the report and semantic-model definitions for source review and version control. Native `.pbix` export and screenshots should be produced after applying the final Desktop changes and visually validating all four pages.
+The semantic-model definitions already include the dimension relationships and DAX measures. Apply pending query changes and refresh the model if Power BI reports that the model cache is incomplete.
 
 ## Limitations
 
-- FDIC data describes U.S. FDIC-insured institutions, not the full global banking sector.
-- Source fields and reporting practices may change over time; mergers and certificate changes can affect longitudinal comparisons.
-- The institution dimension is a current reference snapshot, so its state/class attributes are not historical attributes.
-- Institution-level reported ratios are not portfolio ratios. A simple mean is an equally weighted bank comparison, not a consolidated industry return.
-- Patterns and associations are not evidence of causation.
+- The data covers U.S. FDIC-insured institutions, not the entire global banking sector.
+- Institution attributes in `DimInstitution` are current reference values, not historically reconstructed attributes.
+- FDIC reporting practices and source fields may change over time.
+- Certificate changes, mergers, failures, and acquisitions can affect longitudinal comparisons.
+- Institution ratios are not consolidated portfolio ratios.
+- Simple cross-bank medians and means are equally weighted institution comparisons, not asset-weighted industry measures.
+- The latest reporting period may contain reporting lag or future source updates.
+- Descriptive trends and peer comparisons do not establish causation.
 
-## Repository layout
+## Data Attribution
 
-```text
-data/
-  raw/                 # Local, timestamped API response snapshots (Git-ignored)
-  processed/           # Local staging CSVs and manifest (Git-ignored)
-scripts/
-  prepare_data.py      # Reproducible extraction, normalization, and key checks
-powerbi/
-  queries/             # Reviewable Power Query M sources
-docs/                  # Model, fields, DAX methodology, and validated findings
-screenshots/           # Report captures, added after report validation
-```
+This project uses public data from the FDIC BankFind Suite:
+
+- [FDIC financial information](https://api.fdic.gov/banks/financials)
+- [FDIC institution information](https://api.fdic.gov/banks/institutions)
+- [FDIC API documentation](https://api.fdic.gov/banks/docs)
