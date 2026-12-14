@@ -1,8 +1,6 @@
 # FDIC Bank Performance & Peer Benchmarking
 
-## Live Interactive Dashboard
-
-The Power BI report is a desktop BI project and is not currently deployed to a public web service.
+## Interactive Dashboard
 
 Open `powerbi/fdic_bank_performance.pbip` in Microsoft Power BI Desktop to explore the report locally.
 
