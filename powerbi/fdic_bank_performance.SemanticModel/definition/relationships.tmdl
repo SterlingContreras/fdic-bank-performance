@@ -1,0 +1,9 @@
+relationship rel_FactBankQuarterly_DimDate
+	fromColumn: FactBankQuarterly.ReportDate
+	toColumn: DimDate.Date
+	crossFilteringBehavior: oneDirection
+
+relationship rel_FactBankQuarterly_DimInstitution
+	fromColumn: FactBankQuarterly.BankCertificate
+	toColumn: DimInstitution.BankCertificate
+	crossFilteringBehavior: oneDirection

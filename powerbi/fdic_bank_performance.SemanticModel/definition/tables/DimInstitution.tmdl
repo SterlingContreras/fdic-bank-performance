@@ -1,0 +1,113 @@
+table DimInstitution
+
+	column BankCertificate
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: BankCertificate
+
+	column InstitutionName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: InstitutionName
+
+	column State
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State
+
+	column StateCode
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: StateCode
+
+	column InstitutionClass
+		dataType: string
+		summarizeBy: none
+		sourceColumn: InstitutionClass
+
+	column IsActive
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: IsActive
+
+	column ReferenceAssets
+		dataType: double
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: ReferenceAssets
+
+	column ReferenceUpdatedDate
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ReferenceUpdatedDate
+
+	column OfficeCount
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: OfficeCount
+
+	column ReferenceMatchStatus
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ReferenceMatchStatus
+
+	column InstitutionDisplayName = IF ( ISBLANK ( DimInstitution[InstitutionName] ) || DimInstitution[InstitutionName] = "", "Unmatched CERT " & FORMAT ( DimInstitution[BankCertificate], "0" ), DimInstitution[InstitutionName] )
+		dataType: string
+		summarizeBy: none
+
+	column ActiveStatusLabel = SWITCH ( DimInstitution[IsActive], 1, "Active", 0, "Inactive", "Unknown" )
+		dataType: string
+		summarizeBy: none
+
+	column InstitutionClassDescription = SWITCH ( DimInstitution[InstitutionClass], "N", "National Bank (N)", "NM", "State Nonmember (NM)", "SM", "State Member (SM)", "SB", "Savings Bank (SB)", "SI", "Stock Savings (SI)", "SL", "Savings & Loan (SL)", "NC", "Non-Deposit Trust (NC)", "OI", "Insured Foreign Branch (OI)", "NS", "Non-Insured State (NS)", "Unmatched / Blank" )
+		dataType: string
+		summarizeBy: none
+
+	partition DimInstitution = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(
+			        File.Contents(pDataFolder & "\dim_institution.csv"),
+			        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+			    ),
+			    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(
+			        Headers,
+			        {
+			            {"CERT", Int64.Type},
+			            {"NAME", type text},
+			            {"STNAME", type text},
+			            {"STALP", type text},
+			            {"BKCLASS", type text},
+			            {"ACTIVE", Int64.Type},
+			            {"ASSET", type number},
+			            {"DATEUPDT", type text},
+			            {"OFFICES", Int64.Type},
+			            {"REFERENCE_MATCH_STATUS", type text}
+			        },
+			        "en-US"
+			    ),
+			    Renamed = Table.RenameColumns(
+			        Typed,
+			        {
+			            {"CERT", "BankCertificate"},
+			            {"NAME", "InstitutionName"},
+			            {"STNAME", "State"},
+			            {"STALP", "StateCode"},
+			            {"BKCLASS", "InstitutionClass"},
+			            {"ACTIVE", "IsActive"},
+			            {"ASSET", "ReferenceAssets"},
+			            {"DATEUPDT", "ReferenceUpdatedDate"},
+			            {"OFFICES", "OfficeCount"},
+			            {"REFERENCE_MATCH_STATUS", "ReferenceMatchStatus"}
+			        }
+			    )
+			in
+			    Renamed

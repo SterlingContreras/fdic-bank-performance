@@ -1,0 +1,199 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p2_tbl_ranking",
+  "position": {
+    "x": 448,
+    "y": 428,
+    "z": 9,
+    "height": 280,
+    "width": 816,
+    "tabOrder": 9
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Asset rank"
+                }
+              },
+              "queryRef": "_Measures.Asset rank",
+              "nativeQueryRef": "Asset rank",
+              "displayName": "Rank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimInstitution"
+                    }
+                  },
+                  "Property": "InstitutionDisplayName"
+                }
+              },
+              "queryRef": "DimInstitution.InstitutionDisplayName",
+              "nativeQueryRef": "InstitutionDisplayName",
+              "displayName": "Institution"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimInstitution"
+                    }
+                  },
+                  "Property": "StateCode"
+                }
+              },
+              "queryRef": "DimInstitution.StateCode",
+              "nativeQueryRef": "StateCode",
+              "displayName": "State"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimInstitution"
+                    }
+                  },
+                  "Property": "InstitutionClass"
+                }
+              },
+              "queryRef": "DimInstitution.InstitutionClass",
+              "nativeQueryRef": "InstitutionClass",
+              "displayName": "Class"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Assets at selected report date ($B)"
+                }
+              },
+              "queryRef": "_Measures.Assets at selected report date ($B)",
+              "nativeQueryRef": "Assets at selected report date ($B)",
+              "displayName": "Assets ($B)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Deposits at selected report date ($B)"
+                }
+              },
+              "queryRef": "_Measures.Deposits at selected report date ($B)",
+              "nativeQueryRef": "Deposits at selected report date ($B)",
+              "displayName": "Deposits ($B)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Share of selected-period assets"
+                }
+              },
+              "queryRef": "_Measures.Share of selected-period assets",
+              "nativeQueryRef": "Share of selected-period assets",
+              "displayName": "Asset Share"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median reported ROA at selected report date"
+                }
+              },
+              "queryRef": "_Measures.Median reported ROA at selected report date",
+              "nativeQueryRef": "Median reported ROA at selected report date",
+              "displayName": "ROA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median reported NIMY at selected report date"
+                }
+              },
+              "queryRef": "_Measures.Median reported NIMY at selected report date",
+              "nativeQueryRef": "Median reported NIMY at selected report date",
+              "displayName": "NIMY"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Assets at selected report date ($B)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Institution Peer Ranking at Selected Report Date'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

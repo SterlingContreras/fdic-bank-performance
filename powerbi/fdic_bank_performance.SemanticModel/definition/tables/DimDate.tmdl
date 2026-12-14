@@ -1,0 +1,71 @@
+table DimDate
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column 'Quarter Number'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Quarter Number]
+
+	column 'Year Quarter'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Year Quarter Sort'
+		sourceColumn: [Year Quarter]
+
+	column 'Year Quarter Sort'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: [Year Quarter Sort]
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Month Number]
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Month Number'
+		sourceColumn: [Month]
+
+	partition DimDate = calculated
+		mode: import
+		source =
+			VAR FirstSourceDate =
+			    MINX ( ALL ( FactBankQuarterly ), FactBankQuarterly[ReportDate] )
+			VAR LastSourceDate =
+			    MAXX ( ALL ( FactBankQuarterly ), FactBankQuarterly[ReportDate] )
+			VAR FirstReportDate =
+			    IF (
+			        ISBLANK ( FirstSourceDate ),
+			        DATE ( 1900, 1, 1 ),
+			        DATE ( YEAR ( FirstSourceDate ), 1, 1 )
+			    )
+			VAR LastReportDate =
+			    IF ( ISBLANK ( LastSourceDate ), DATE ( 1900, 12, 31 ), LastSourceDate )
+			RETURN
+			    ADDCOLUMNS (
+			        CALENDAR ( FirstReportDate, LastReportDate ),
+			        "Year", YEAR ( [Date] ),
+			        "Quarter Number", QUARTER ( [Date] ),
+			        "Year Quarter", FORMAT ( [Date], "yyyy" ) & "-Q" & FORMAT ( QUARTER ( [Date] ), "0" ),
+			        "Year Quarter Sort", YEAR ( [Date] ) * 10 + QUARTER ( [Date] ),
+			        "Month Number", MONTH ( [Date] ),
+			        "Month", FORMAT ( [Date], "MMM" )
+			    )

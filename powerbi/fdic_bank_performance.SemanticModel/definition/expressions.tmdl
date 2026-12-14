@@ -1,0 +1,1 @@
+expression pDataFolder = "C:\Users\Admin\Documents\Power BI Project\fdic-bank-performance\data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

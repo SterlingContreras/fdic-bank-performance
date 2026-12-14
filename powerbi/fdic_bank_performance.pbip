@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "artifacts": [
+    { "report": { "path": "fdic_bank_performance.Report" } }
+  ],
+  "settings": {
+    "enableAutoRecovery": true
+  }
+}

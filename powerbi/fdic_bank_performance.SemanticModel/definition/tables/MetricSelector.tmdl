@@ -1,0 +1,27 @@
+table MetricSelector
+
+	column Metric
+		dataType: string
+		summarizeBy: none
+		sortByColumn: SortOrder
+		sourceColumn: [Metric]
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: [SortOrder]
+
+	partition MetricSelector = calculated
+		mode: import
+		source =
+			DATATABLE (
+			    "Metric", STRING,
+			    "SortOrder", INTEGER,
+			    {
+			        { "Assets ($B)", 1 },
+			        { "Deposits ($B)", 2 },
+			        { "Median ROA (%)", 3 },
+			        { "Median NIMY (%)", 4 }
+			    }
+			)

@@ -1,0 +1,214 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p4_tbl_history",
+  "position": {
+    "x": 16,
+    "y": 436,
+    "z": 9,
+    "height": 272,
+    "width": 1248,
+    "tabOrder": 9
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimDate"
+                    }
+                  },
+                  "Property": "Year Quarter"
+                }
+              },
+              "queryRef": "DimDate.Year Quarter",
+              "nativeQueryRef": "Year Quarter",
+              "displayName": "Quarter"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimInstitution"
+                    }
+                  },
+                  "Property": "InstitutionDisplayName"
+                }
+              },
+              "queryRef": "DimInstitution.InstitutionDisplayName",
+              "nativeQueryRef": "InstitutionDisplayName",
+              "displayName": "Institution"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimInstitution"
+                    }
+                  },
+                  "Property": "StateCode"
+                }
+              },
+              "queryRef": "DimInstitution.StateCode",
+              "nativeQueryRef": "StateCode",
+              "displayName": "State"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimInstitution"
+                    }
+                  },
+                  "Property": "InstitutionClass"
+                }
+              },
+              "queryRef": "DimInstitution.InstitutionClass",
+              "nativeQueryRef": "InstitutionClass",
+              "displayName": "Class"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Assets at selected report date ($B)"
+                }
+              },
+              "queryRef": "_Measures.Assets at selected report date ($B)",
+              "nativeQueryRef": "Assets at selected report date ($B)",
+              "displayName": "Assets ($B)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Deposits at selected report date ($B)"
+                }
+              },
+              "queryRef": "_Measures.Deposits at selected report date ($B)",
+              "nativeQueryRef": "Deposits at selected report date ($B)",
+              "displayName": "Deposits ($B)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Deposit-to-asset ratio %"
+                }
+              },
+              "queryRef": "_Measures.Deposit-to-asset ratio %",
+              "nativeQueryRef": "Deposit-to-asset ratio %",
+              "displayName": "Dep / Assets"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net income (quarter, $M)"
+                }
+              },
+              "queryRef": "_Measures.Net income (quarter, $M)",
+              "nativeQueryRef": "Net income (quarter, $M)",
+              "displayName": "Net Income ($M)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median reported ROA at selected report date"
+                }
+              },
+              "queryRef": "_Measures.Median reported ROA at selected report date",
+              "nativeQueryRef": "Median reported ROA at selected report date",
+              "displayName": "ROA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median reported NIMY at selected report date"
+                }
+              },
+              "queryRef": "_Measures.Median reported NIMY at selected report date",
+              "nativeQueryRef": "Median reported NIMY at selected report date",
+              "displayName": "NIMY"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimDate"
+                  }
+                },
+                "Property": "Year Quarter Sort"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Institution Quarterly Reporting Ledger'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

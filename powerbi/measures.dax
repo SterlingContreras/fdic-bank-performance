@@ -1,0 +1,272 @@
+-- Folder: Portfolio
+Assets at selected report date ($B) =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            DIVIDE ( SUM ( FactBankQuarterly[Assets] ), 1000000 ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+Deposits at selected report date ($B) =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            DIVIDE ( SUM ( FactBankQuarterly[Deposits] ), 1000000 ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+Institutions at selected report date =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            DISTINCTCOUNT ( FactBankQuarterly[BankCertificate] ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+Net income (quarter, $M) =
+DIVIDE ( SUM ( FactBankQuarterly[NetIncomeQuarter] ), 1000 )
+
+Net income at selected report date ($M) =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            DIVIDE ( SUM ( FactBankQuarterly[NetIncomeQuarter] ), 1000 ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+Deposit-to-asset ratio % =
+DIVIDE (
+    [Deposits at selected report date ($B)],
+    [Assets at selected report date ($B)]
+)
+
+-- Folder: Trend
+Assets at prior-year report date =
+CALCULATE (
+    [Assets at selected report date ($B)],
+    DATEADD ( DimDate[Date], -1, YEAR )
+)
+
+Assets year-over-year change % =
+DIVIDE (
+    [Assets at selected report date ($B)] - [Assets at prior-year report date],
+    [Assets at prior-year report date]
+)
+
+Deposits at prior-year report date =
+CALCULATE (
+    [Deposits at selected report date ($B)],
+    DATEADD ( DimDate[Date], -1, YEAR )
+)
+
+Deposits year-over-year change % =
+DIVIDE (
+    [Deposits at selected report date ($B)] - [Deposits at prior-year report date],
+    [Deposits at prior-year report date]
+)
+
+-- Folder: Benchmark
+Mean reported ROA at selected report date =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            AVERAGEX (
+                VALUES ( DimInstitution[BankCertificate] ),
+                CALCULATE ( AVERAGE ( FactBankQuarterly[ReportedROA] ) )
+            ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+Asset rank =
+IF (
+    ISINSCOPE ( DimInstitution[BankCertificate] )
+        || ISINSCOPE ( DimInstitution[InstitutionDisplayName] )
+        || HASONEVALUE ( DimInstitution[BankCertificate] ),
+    RANKX (
+        ALLSELECTED ( DimInstitution ),
+        [Assets at selected report date ($B)],
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+Share of selected-period assets =
+DIVIDE (
+    [Assets at selected report date ($B)],
+    CALCULATE (
+        [Assets at selected report date ($B)],
+        ALL ( DimInstitution )
+    )
+)
+
+Median reported ROA at selected report date =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            MEDIANX (
+                FILTER (
+                    VALUES ( DimInstitution[BankCertificate] ),
+                    NOT ISBLANK (
+                        CALCULATE ( AVERAGE ( FactBankQuarterly[ReportedROA] ) )
+                    )
+                ),
+                CALCULATE ( AVERAGE ( FactBankQuarterly[ReportedROA] ) )
+            ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+Median reported NIMY at selected report date =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            MEDIANX (
+                VALUES ( DimInstitution[BankCertificate] ),
+                CALCULATE ( AVERAGE ( FactBankQuarterly[ReportedNIMAnnual] ) )
+            ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+Top 10 asset share =
+VAR TopInstitutions =
+    ALLSELECTED ( DimInstitution )
+VAR TopTenInstitutions =
+    TOPN (
+        10,
+        TopInstitutions,
+        [Assets at selected report date ($B)],
+        DESC,
+        DimInstitution[BankCertificate],
+        ASC
+    )
+VAR TopInstitutionAssets =
+    SUMX ( TopTenInstitutions, [Assets at selected report date ($B)] )
+VAR ComparisonSetAssets =
+    SUMX ( TopInstitutions, [Assets at selected report date ($B)] )
+RETURN
+    DIVIDE ( TopInstitutionAssets, ComparisonSetAssets )
+
+Institutions with negative ROA =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        CALCULATE (
+            COUNTROWS (
+                FILTER (
+                    VALUES ( DimInstitution[BankCertificate] ),
+                    VAR BankROA = CALCULATE ( AVERAGE ( FactBankQuarterly[ReportedROA] ) )
+                    RETURN
+                        NOT ISBLANK ( BankROA ) && BankROA < 0
+                )
+            ),
+            REMOVEFILTERS ( DimDate ),
+            DimDate[Date] = SelectedReportDate
+        )
+    )
+
+% of institutions with negative ROA =
+DIVIDE (
+    [Institutions with negative ROA],
+    [Institutions at selected report date]
+)
+
+-- Folder: Dynamic
+Selected peer metric =
+VAR Choice =
+    SELECTEDVALUE ( MetricSelector[Metric], "Assets ($B)" )
+RETURN
+    SWITCH (
+        Choice,
+        "Assets ($B)", [Assets at selected report date ($B)],
+        "Deposits ($B)", [Deposits at selected report date ($B)],
+        "Median ROA (%)", [Median reported ROA at selected report date],
+        "Median NIMY (%)", [Median reported NIMY at selected report date],
+        [Assets at selected report date ($B)]
+    )
+
+Selected peer metric (Top 12 States) =
+VAR StateValue = [Selected peer metric]
+VAR StateRank =
+    RANKX (
+        ALLSELECTED ( DimInstitution[StateCode] ),
+        [Selected peer metric],
+        ,
+        DESC,
+        DENSE
+    )
+RETURN
+    IF ( NOT ISBLANK ( StateValue ) && StateRank <= 12, StateValue )
+
+Selected report date label =
+VAR SelectedReportDate =
+    CALCULATE (
+        MAX ( FactBankQuarterly[ReportDate] ),
+        REMOVEFILTERS ( DimInstitution )
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( SelectedReportDate ),
+        "Snapshot Date: " & FORMAT ( SelectedReportDate, "yyyy-MM-dd" ),
+        "No report date in selection"
+    )
